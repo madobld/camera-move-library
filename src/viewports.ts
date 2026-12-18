@@ -8,21 +8,42 @@ import type { Move } from './moves';
  * with setViewport + setScissor. Only elements on screen are rendered.
  */
 
+/** Plays one move, or several back to back (a sequence), looping with a short hold at the end. */
 export class Player {
-  t = 0;               // seconds into the move
+  t = 0;               // seconds into the whole run
   playing = true;
   hold = 0;            // pause at the end of a loop
-  constructor(public move: Move, offset = 0) { this.t = offset % move.durationS; }
-  get u() { return Math.min(1, this.t / this.move.durationS); }
-  set u(v: number) { this.t = v * this.move.durationS; this.hold = 0; }
+  readonly moves: Move[];
+  readonly total: number;
+  constructor(moves: Move | Move[], offset = 0) {
+    this.moves = Array.isArray(moves) ? moves : [moves];
+    this.total = this.moves.reduce((a, m) => a + m.durationS, 0);
+    this.t = offset % this.total;
+  }
+  /** Index of the move playing now, and the time it started. */
+  get segment() {
+    let start = 0;
+    for (let i = 0; i < this.moves.length; i++) {
+      const d = this.moves[i].durationS;
+      if (this.t < start + d || i === this.moves.length - 1) return { index: i, start };
+      start += d;
+    }
+    return { index: 0, start: 0 };
+  }
+  get move() { return this.moves[this.segment.index]; }
+  /** Progress through the current move, 0…1. */
+  get u() { const s = this.segment; return Math.min(1, (this.t - s.start) / this.moves[s.index].durationS); }
+  /** Progress through the whole run, 0…1 (same as u for a single move). */
+  get progress() { return Math.min(1, this.t / this.total); }
+  set progress(v: number) { this.t = v * this.total; this.hold = 0; }
   tick(dt: number) {
     if (!this.playing) return;
-    if (this.t >= this.move.durationS) {
+    if (this.t >= this.total) {
       this.hold += dt;
       if (this.hold > 1.1) { this.t = 0; this.hold = 0; }
       return;
     }
-    this.t = Math.min(this.move.durationS, this.t + dt);
+    this.t = Math.min(this.total, this.t + dt);
   }
 }
 
@@ -59,7 +80,7 @@ export class Stage {
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
-  add(el: HTMLElement, move: Move, offset = 0, onFrame?: (v: View) => void): View {
+  add(el: HTMLElement, move: Move | Move[], offset = 0, onFrame?: (v: View) => void): View {
     const v: View = { el, player: new Player(move, offset), camera: new THREE.PerspectiveCamera(), enabled: true, onScreen: false, onFrame };
     this.views.add(v);
     this.io.observe(el);

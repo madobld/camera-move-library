@@ -126,3 +126,62 @@ dl.specs dd { margin: 0; text-align: right; }
   .grid { grid-template-columns: 1fr; }
   .screens.proof { grid-template-columns: 1fr; }
 }
+
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.4fr); gap: 56px; align-items: center; padding: 64px 0 56px; }
+.hero h1 { font-size: clamp(40px, 5vw, 68px); }
+.stats { display: flex; gap: 36px; margin: 34px 0 0; }
+.stats div { display: flex; flex-direction: column; gap: 2px; }
+.stats dt { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stats dd { margin: 0; font-size: 13px; color: var(--muted); }
+.hero-fig { margin: 0; }
+.hero-frame { aspect-ratio: 16 / 9; border-radius: 14px; background: #121417; box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgba(0, 0, 0, 0.5); cursor: pointer; }
+.hero-fig figcaption { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.hero-fig figcaption b { color: var(--accent); font-weight: 560; margin-right: 8px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.link { color: var(--muted); text-decoration: none; }
+.link:hover { color: var(--text); }
+.toolbar { border-top: 1px solid var(--line); padding-top: 28px; margin-top: 0; }
+
+/* segmented progress bar (one segment per move in a sequence) */
+.segbar { display: flex; gap: 4px; margin-top: 10px; }
+.segbar b { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; display: block; }
+.segbar i { display: block; height: 100%; width: 0; background: var(--accent); }
+
+/* ---------- purpose groups ---------- */
+.group { padding-top: 56px; }
+.group-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 22px; flex-wrap: wrap; }
+.group-head h2 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.group-head p { margin: 0; color: var(--muted); font-size: 15px; }
+.groups .grid { padding: 0; }
+.sequences { padding: 80px 0 96px; }
+.seq-grid { padding: 0; }
+
+/* ---------- sequence cards ---------- */
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.step { font-size: 13px; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; transition: all 0.15s; }
+.step:hover { color: var(--text); border-color: var(--line-2); }
+.step.on { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.join { font-size: 11px; color: var(--dim); }
+.join.cont { color: var(--accent); font-size: 14px; }
+.join.cut { text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ---------- difficulty ---------- */
+.diff { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); margin-right: 4px; }
+.diff::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, currentColor 0 33%, transparent 33% 36%, var(--line-2) 36% 64%, transparent 64% 67%, var(--line-2) 67%); }
+.diff.d1 { color: #7fd1a0; }
+.diff.d2 { color: var(--accent); }
+.diff.d2::before { background: linear-gradient(90deg, currentColor 0 64%, transparent 64% 67%, var(--line-2) 67%); }
+.diff.d3 { color: #e8806a; }
+.diff.d3::before { background: currentColor; }
+.badges { display: flex; gap: 10px; align-items: center; }
+
+/* ---------- camera readout ---------- */
+.hud { display: flex; gap: 0; margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.hud span { flex: 1; padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; border-left: 1px solid var(--line); }
+.hud span:first-child { border-left: none; }
+.hud small { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.hud b { font-family: var(--mono); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: 1fr; gap: 32px; }
+}

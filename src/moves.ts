@@ -12,6 +12,11 @@
 export type Vec3 = [number, number, number];
 export type Category = 'Dolly' | 'Orbit' | 'Crane' | 'Aerial' | 'Truck' | 'Pan/Tilt' | 'Tracking';
 export type Scale = 'Masterplan' | 'Building' | 'Street';
+/** What the shot does in a film. Cards are ordered in this story order. */
+export type Purpose = 'Establish' | 'Reveal' | 'Explain' | 'Experience' | 'Close';
+/** Expected difficulty for current video models (a judgement until a clip proves it). */
+export type Difficulty = 1 | 2 | 3;
+export const difficultyLabel: Record<Difficulty, string> = { 1: 'Reliable', 2: 'Needs keyframes', 3: 'Hard' };
 export type Easing = 'linear' | 'easeInOutSine' | 'easeInOutQuad' | 'easeInOutCubic' | 'easeOutCubic' | 'easeInCubic';
 
 export interface CameraKey { t: number; pos: Vec3; look: Vec3; roll?: number; lens?: number }
@@ -35,6 +40,8 @@ export interface Move {
   cameraKeys: CameraKey[];
   /** What the shot covers: the street, one building, or the whole masterplan. */
   scale: Scale;
+  purpose: Purpose;
+  difficulty: Difficulty;
   prompt: { kling: string; magnific: string };
   tips: string[];
   clip?: Clip;
@@ -69,9 +76,11 @@ const library: Move[] = [
     durationS: 8,
     easing: 'easeInOutSine',
     scale: 'Building',
+    purpose: 'Experience',
+    difficulty: 1,
     cameraKeys: [
       { t: 0, pos: [0, 1.7, 204], look: [0, 22, 110] },
-      { t: 1, pos: [0, 1.7, 158], look: [0, 24, 110] },
+      { t: 1, pos: [0, 1.7, 178], look: [0, 23, 110] },
     ],
     prompt: {
       kling:
@@ -85,7 +94,7 @@ const library: Move[] = [
     tips: [
       'Use the exported start and end frames as first/last keyframes: the model only has to fill the forward motion.',
       'Say "dolly" or "push-in", not "zoom": zoom keeps perspective flat and reads cheaper.',
-      'Short distances read best. 30–50 m of travel over 5–8 s feels cinematic for a 120 m tower.',
+      'Short distances read best: ~25 m of travel over 8 s (about 3 m/s, check the readout) feels calm for a 120 m tower.',
     ],
   },
   {
@@ -98,6 +107,8 @@ const library: Move[] = [
     durationS: 10,
     easing: 'easeInOutSine',
     scale: 'Building',
+    purpose: 'Establish',
+    difficulty: 2,
     cameraKeys: orbit({ cx: 0, cz: 110, r: [195, 195], y: [58, 58], a: [-45, 45], look: [[0, 58, 110], [0, 58, 110]] }),
     prompt: {
       kling:
@@ -124,6 +135,8 @@ const library: Move[] = [
     durationS: 10,
     easing: 'easeInOutCubic',
     scale: 'Masterplan',
+    purpose: 'Explain',
+    difficulty: 3,
     cameraKeys: [
       { t: 0, pos: [0, 460, -150], look: [0, 0, -146] },
       { t: 0.45, pos: [0, 150, -162], look: [0, 0, -118] },
@@ -151,6 +164,8 @@ const library: Move[] = [
     name: 'High masterplan orbit',
     category: 'Orbit',
     scale: 'Masterplan',
+    purpose: 'Establish',
+    difficulty: 2,
     description: 'Wide oblique orbit around the whole site at ~320 m, aimed at the masterplan centre. The plan rotates slowly; the layout stays readable throughout.',
     bestFor: 'Masterplan overview, showing the plan in its city and waterfront context.',
     lensMm: 35,
@@ -177,27 +192,29 @@ const library: Move[] = [
     name: 'Top-down descent',
     category: 'Aerial',
     scale: 'Masterplan',
-    description: 'Straight-down plan view that drops vertically from ~950 m to ~280 m with a slight twist. The masterplan stays a plan; it just fills the frame.',
+    purpose: 'Establish',
+    difficulty: 1,
+    description: 'Straight-down plan view that drops vertically from ~800 m to ~460 m with a slight twist. It ends exactly on the plan-to-street dive\'s first frame, so the two chain into one shot.',
     bestFor: 'Opening a masterplan film from "the map"; zooming from city context into the site boundary.',
-    lensMm: 35,
+    lensMm: 24,
     durationS: 8,
     easing: 'easeOutCubic',
     cameraKeys: [
-      { t: 0, pos: [0, 950, -55], look: [0, 0, -57], roll: 0 },
-      { t: 1, pos: [0, 280, -65], look: [0, 0, -67], roll: -8 },
+      { t: 0, pos: [0, 800, -150], look: [0, 0, -146], roll: -8 },
+      { t: 1, pos: [0, 460, -150], look: [0, 0, -146], roll: 0 },
     ],
     prompt: {
       kling:
         'Straight top-down aerial view looking directly down, camera descends vertically and slowly rotates a few degrees, ' +
-        '35mm lens, from high above the city down to the masterplan site, white architectural model blocks on a dark base, ' +
+        '24mm lens, from high above the city down to the masterplan site, white architectural model blocks on a dark base, ' +
         'no tilt, plan view maintained, single continuous shot, no cuts.',
       magnific:
-        'Camera: vertical descent, looking straight down (90°), slight clockwise rotation, 35mm. ' +
+        'Camera: vertical descent, looking straight down (90°), slight clockwise rotation, 24mm. ' +
         'Subject: masterplan in plan view, filling the frame by the end. No tilt, no cuts.',
     },
     tips: [
       'Say "looking straight down" and "no tilt" — otherwise models drift into an oblique view halfway through.',
-      'Pairs perfectly with the plan-to-street dive: end this shot on the dive\'s start frame.',
+      'Its end frame is exactly the plan-to-street dive\'s start frame: generate both and they join without a cut.',
       'A little rotation (5–10°) makes a pure vertical move feel alive without losing the plan.',
     ],
   },
@@ -206,6 +223,8 @@ const library: Move[] = [
     name: 'Aerial tilt-up reveal',
     category: 'Pan/Tilt',
     scale: 'Masterplan',
+    purpose: 'Reveal',
+    difficulty: 2,
     description: 'Drone hovers ~160 m above the waterfront looking straight down at the water edge, then tilts up to reveal the whole masterplan stretching to the horizon.',
     bestFor: 'The "here it is" masterplan reveal; waterfront projects; title-card openings.',
     lensMm: 24,
@@ -237,6 +256,8 @@ const library: Move[] = [
     name: 'Rising pull-out',
     category: 'Aerial',
     scale: 'Masterplan',
+    purpose: 'Close',
+    difficulty: 2,
     description: 'Starts close on the hero plaza at ~45 m, then pulls back and rises to ~480 m until the full masterplan and its context are in frame.',
     bestFor: 'Closing shot; going from the building to the plan; "zoom out to the big picture".',
     lensMm: 35,
@@ -266,6 +287,8 @@ const library: Move[] = [
     name: 'Descending spiral',
     category: 'Orbit',
     scale: 'Masterplan',
+    purpose: 'Reveal',
+    difficulty: 3,
     description: 'Orbits ~110° while descending from ~380 m to ~80 m and closing in, handing off from the whole masterplan to the hero tower.',
     bestFor: 'Linking masterplan and landmark in one shot; trailers and hero moments.',
     lensMm: 28,
@@ -291,6 +314,8 @@ const library: Move[] = [
     name: 'Axial approach',
     category: 'Aerial',
     scale: 'Masterplan',
+    purpose: 'Explain',
+    difficulty: 1,
     description: 'Flies in at ~90 m straight down the main boulevard axis, slowly descending, with the hero tower as the focal point at the end of the axis.',
     bestFor: 'Explaining the masterplan structure: main axis, view corridors, the landmark at the end.',
     lensMm: 35,
@@ -319,6 +344,8 @@ const library: Move[] = [
     name: 'Waterfront aerial truck',
     category: 'Truck',
     scale: 'Masterplan',
+    purpose: 'Establish',
+    difficulty: 2,
     description: 'High lateral slide along the coast at ~190 m over the water, looking obliquely at the masterplan. The whole waterfront elevation passes by.',
     bestFor: 'Waterfront and skyline elevations; showing the length of a coastline masterplan.',
     lensMm: 35,
@@ -347,6 +374,8 @@ const library: Move[] = [
     name: 'Drone flyover',
     category: 'Aerial',
     scale: 'Masterplan',
+    purpose: 'Establish',
+    difficulty: 1,
     description: 'Flies in from the water and forward over the masterplan at ~120 m, descending slightly, looking ahead and down.',
     bestFor: 'Masterplan walk-through from above; arrival from the sea; covering a large site in one take.',
     lensMm: 24,
@@ -375,6 +404,8 @@ const library: Move[] = [
     name: 'Top-down drift',
     category: 'Aerial',
     scale: 'Masterplan',
+    purpose: 'Explain',
+    difficulty: 1,
     description: 'Straight-down plan view at ~340 m, drifting slowly across the masterplan with a slight rotation — the plan drawing comes alive.',
     bestFor: 'Plan diagrams, phasing overlays, background plates for text and labels.',
     lensMm: 35,
@@ -403,6 +434,8 @@ const library: Move[] = [
     name: 'Crane up + tilt down',
     category: 'Crane',
     scale: 'Masterplan',
+    purpose: 'Close',
+    difficulty: 2,
     description: 'Rises from street level beside the plaza to ~250 m, tilting down as it climbs until it looks down onto the plan.',
     bestFor: 'Going from a human-scale view to the masterplan; connecting a building to its site.',
     lensMm: 24,
@@ -433,6 +466,8 @@ const library: Move[] = [
     name: 'Pull-back reveal',
     category: 'Dolly',
     scale: 'Building',
+    purpose: 'Reveal',
+    difficulty: 2,
     description: 'Starts tight on the entrance canopy and dollies back and up until the whole tower stands in frame.',
     bestFor: 'Reveals; going from a detail to the full building; ending a sequence.',
     lensMm: 28,
@@ -461,6 +496,8 @@ const library: Move[] = [
     name: 'Tilt-up',
     category: 'Pan/Tilt',
     scale: 'Building',
+    purpose: 'Experience',
+    difficulty: 1,
     description: 'Locked-off camera at the base of the tower; only the tilt moves, from the lobby up to the crown.',
     bestFor: 'Emphasising height; landmark towers; crown and roofline details.',
     lensMm: 20,
@@ -489,6 +526,8 @@ const library: Move[] = [
     name: 'Rise over wall',
     category: 'Crane',
     scale: 'Building',
+    purpose: 'Reveal',
+    difficulty: 2,
     description: 'Pedestal move: starts behind a foreground wall that fills the frame, rises straight up over it to reveal the plaza and tower.',
     bestFor: 'Reveals with suspense; hiding a cut; making a site feel discovered.',
     lensMm: 28,
@@ -518,6 +557,8 @@ const library: Move[] = [
     name: 'Lateral truck',
     category: 'Truck',
     scale: 'Street',
+    purpose: 'Experience',
+    difficulty: 1,
     description: 'Slides sideways along the waterfront promenade, palms sweeping through the foreground with strong parallax against the buildings.',
     bestFor: 'Promenades, frontages, retail edges; adding depth with foreground planting.',
     lensMm: 35,
@@ -546,6 +587,8 @@ const library: Move[] = [
     name: 'Foreground reveal',
     category: 'Truck',
     scale: 'Street',
+    purpose: 'Reveal',
+    difficulty: 2,
     description: 'Trucks sideways behind a wall close to the lens; as the wall edge passes, the tower is revealed.',
     bestFor: 'Reveals at street level; transitions (the wall can hide a cut).',
     lensMm: 35,
@@ -573,6 +616,8 @@ const library: Move[] = [
     name: 'Low tracking',
     category: 'Tracking',
     scale: 'Street',
+    purpose: 'Experience',
+    difficulty: 1,
     description: 'Tracks forward along the promenade about 1 m above the ground, the palm row streaming past to one side.',
     bestFor: 'Pedestrian experience, landscape and paving, energetic sequences.',
     lensMm: 24,
@@ -598,9 +643,35 @@ const library: Move[] = [
   },
 ];
 
-const scaleOrder: Scale[] = ['Masterplan', 'Building', 'Street'];
-/** Ordered masterplan → building → street (stable within each group). */
-export const moves: Move[] = [...library].sort((a, b) => scaleOrder.indexOf(a.scale) - scaleOrder.indexOf(b.scale));
-export const scales = scaleOrder;
+export const scales: Scale[] = ['Masterplan', 'Building', 'Street'];
+export const purposes: Purpose[] = ['Establish', 'Reveal', 'Explain', 'Experience', 'Close'];
+/** Story order (establish → close), masterplan-scale first within each purpose. */
+export const moves: Move[] = [...library].sort(
+  (a, b) => purposes.indexOf(a.purpose) - purposes.indexOf(b.purpose) || scales.indexOf(a.scale) - scales.indexOf(b.scale),
+);
+
+/** A recipe of moves played back to back. Joins are "continuous" when one move ends on the next one's start frame. */
+export interface Sequence { id: string; name: string; description: string; steps: string[] }
+
+export const sequences: Sequence[] = [
+  {
+    id: 'masterplan-opener',
+    name: 'Masterplan opener',
+    description: 'From the map to the street: the descent lands on the dive\'s first frame, then cut to the promenade.',
+    steps: ['top-down-descent', 'plan-to-street', 'low-tracking'],
+  },
+  {
+    id: 'waterfront-arrival',
+    name: 'Waterfront arrival',
+    description: 'Reveal the plan from the water, spiral into the landmark, then meet it at eye level.',
+    steps: ['aerial-tilt-reveal', 'descending-spiral', 'push-in'],
+  },
+  {
+    id: 'landmark-to-plan',
+    name: 'Landmark to plan',
+    description: 'Start with the building, show its height, then pull out to the whole masterplan to close.',
+    steps: ['push-in', 'tilt-up', 'masterplan-pull-out'],
+  },
+];
 
 export const categories: Category[] = ['Dolly', 'Orbit', 'Crane', 'Aerial', 'Truck', 'Pan/Tilt', 'Tracking'];

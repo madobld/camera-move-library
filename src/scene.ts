@@ -7,6 +7,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  *
  * Layout (top view, +x east, +z south / towards the water):
  *   around it    grey context city to ±770 m; central park x -180…-60, z -180…-60
+ *   diagonal greenway from (-310, -310) to (52, 52) along the line x = z
  *   z -300 … 52   grid of low blocks (2–6 storeys), 60 m cells, 16 m streets, boulevard on x = 0
  *   z  60 … 185   front plaza: hero tower (0, 110), podium building (72, 112), reveal wall
  *   z 185 … 205   waterfront promenade with a row of palms at z = 195
@@ -14,6 +15,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  */
 
 export const BG = new THREE.Color('#0a0b0d');
+/** Horizon haze: the fog and the bottom of the sky share it, so distant ground melts into the sky. */
+const HAZE = new THREE.Color('#1d1f24');
+const SUN_DIR = new THREE.Vector3(-800, 380, 520).normalize();
 const STOREY = 3.5;
 
 export interface Footprint {
@@ -26,6 +30,7 @@ export const SITE = {
   podium: { x: 72, z: 112, w: 56, d: 44, h: 16 },
   wall: { x0: -62, x1: -14, z: 170, h: 6, t: 0.8 },
   park: { x0: -180, x1: -60, z0: -180, z1: -60 },
+  greenway: { x0: -310, z0: -310, x1: 52, z1: 52, width: 16 },
   promenade: { z0: 185, z1: 205 },
   palmZ: 195,
   waterZ: 206,
@@ -34,6 +39,13 @@ export const SITE = {
 
 const inPark = (cx: number, cz: number) =>
   cx > SITE.park.x0 && cx < SITE.park.x1 && cz > SITE.park.z0 && cz < SITE.park.z1;
+
+/** Does a w×d rectangle centred at (x, z) touch the diagonal greenway band (line x = z)? */
+function onGreenway(x: number, z: number, w: number, d: number) {
+  const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => (x + (a * w) / 2) - (z + (b * d) / 2));
+  const mixed = Math.min(...corners) < 0 && Math.max(...corners) > 0;
+  return mixed || Math.min(...corners.map(Math.abs)) / Math.SQRT2 < SITE.greenway.width / 2 + 2;
+}
 
 export const footprints: Footprint[] = [];
 export const trees: { x: number; z: number; palm: boolean }[] = [];
@@ -81,7 +93,32 @@ function box(list: THREE.BufferGeometry[], x: number, y: number, z: number, w: n
 export function buildScene(renderer: THREE.WebGLRenderer) {
   const scene = new THREE.Scene();
   scene.background = BG;
-  scene.fog = new THREE.FogExp2(BG, 0.00048);
+  scene.fog = new THREE.FogExp2(HAZE, 0.00046);
+
+  // Gradient sky dome with a faint warm glow toward the low sun.
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(4500, 32, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: {
+        top: { value: new THREE.Color('#07080a') }, horizon: { value: HAZE },
+        glow: { value: new THREE.Color('#4a3524') }, sunDir: { value: SUN_DIR },
+      },
+      vertexShader: `varying vec3 vDir;
+        void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 glow; uniform vec3 sunDir; varying vec3 vDir;
+        void main() {
+          float h = max(vDir.y, 0.0);
+          vec3 c = mix(horizon, top, pow(smoothstep(0.0, 0.5, h), 0.6));
+          float s = pow(max(dot(normalize(vDir), sunDir), 0.0), 5.0) * (1.0 - smoothstep(0.0, 0.4, h));
+          gl_FragColor = vec4(c + glow * s, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
+  sky.renderOrder = -1;
+  scene.add(sky);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -89,9 +126,10 @@ export function buildScene(renderer: THREE.WebGLRenderer) {
   pmrem.dispose();
 
   // ---- light: one soft, low-ish sun from the south-west ----
-  scene.add(new THREE.HemisphereLight('#dfe6ee', '#2a2622', 0.22));
-  const sun = new THREE.DirectionalLight('#fff1dc', 2.3);
-  sun.position.set(-850, 600, 300);
+  // ---- light: low, warm late-afternoon sun from the south-west; cool fill in the shadows ----
+  scene.add(new THREE.HemisphereLight('#c3d2e6', '#2a2622', 0.3));
+  const sun = new THREE.DirectionalLight('#ffdcb6', 2.6);
+  sun.position.copy(SUN_DIR).multiplyScalar(1000);
   sun.target.position.set(0, 0, -20);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
@@ -111,15 +149,15 @@ export function buildScene(renderer: THREE.WebGLRenderer) {
 
   // ---- ground + water ----
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2).translate(0, 0, -1800 + SITE.waterZ),
+    new THREE.PlaneGeometry(12000, 6000).rotateX(-Math.PI / 2).translate(0, 0, -3000 + SITE.waterZ),
     new THREE.MeshStandardMaterial({ color: '#1f2125', roughness: 1 }),
   );
   ground.receiveShadow = true;
   scene.add(ground);
 
   const water = new THREE.Mesh(
-    new THREE.PlaneGeometry(4000, 2000).rotateX(-Math.PI / 2).translate(0, -0.8, SITE.waterZ + 1000),
-    new THREE.MeshStandardMaterial({ color: '#0d141a', roughness: 0.12, metalness: 0.2, envMapIntensity: 1.4 }),
+    new THREE.PlaneGeometry(12000, 5000).rotateX(-Math.PI / 2).translate(0, -0.8, SITE.waterZ + 2500),
+    new THREE.MeshStandardMaterial({ color: '#121a21', roughness: 0.42, metalness: 0.1, envMapIntensity: 0.35 }),
   );
   water.receiveShadow = true;
   scene.add(water);
@@ -146,6 +184,7 @@ export function buildScene(renderer: THREE.WebGLRenderer) {
       }
       for (const [px, pz, w, d] of parts) {
         if (rand() < 0.12) continue; // the odd empty plot
+        if (onGreenway(cx + px, cz + pz, w, d)) continue;
         const h = storeys() * STOREY;
         box(white, cx + px, 0.25, cz + pz, w, h, d);
         footprints.push({ x: cx + px, z: cz + pz, w, d, h, kind: 'block' });
@@ -160,6 +199,19 @@ export function buildScene(renderer: THREE.WebGLRenderer) {
     const x = PK.x0 + 6 + rand() * (PK.x1 - PK.x0 - 12), z = PK.z0 + 6 + rand() * (PK.z1 - PK.z0 - 12);
     if (Math.hypot(x - (PK.x0 + PK.x1) / 2, z - (PK.z0 + PK.z1) / 2) < 16) continue; // central lawn
     trees.push({ x, z, palm: false });
+  }
+
+  // ---- diagonal greenway: NW corner → through the park → the plaza, beside the tower ----
+  const G = SITE.greenway;
+  const gLen = Math.hypot(G.x1 - G.x0, G.z1 - G.z0);
+  const gw = new THREE.BoxGeometry(G.width, 0.2, gLen);
+  gw.rotateY(Math.atan2(G.x1 - G.x0, G.z1 - G.z0));
+  gw.translate((G.x0 + G.x1) / 2, 0.2, (G.z0 + G.z1) / 2);
+  paving.push(gw);
+  for (let i = 0; i <= gLen; i += 13) {
+    const f = i / gLen, x = G.x0 + (G.x1 - G.x0) * f, z = G.z0 + (G.z1 - G.z0) * f;
+    const o = (G.width / 2 + 1) / Math.SQRT2;
+    trees.push({ x: x + o, z: z - o, palm: false }, { x: x - o, z: z + o, palm: false });
   }
 
   // ---- surrounding city (grey context) so high shots never run out of ground ----
@@ -231,6 +283,10 @@ export function buildScene(renderer: THREE.WebGLRenderer) {
     box(white, x, 0, z, w, h, d);
     footprints.push({ x, z, w, d, h, kind: 'block' });
   }
+
+  // landscaped plaza: tree groves either side of the tower (clear of the camera paths on the axis)
+  for (let x = 34; x <= 130; x += 12) for (const z of [152, 166]) trees.push({ x, z, palm: false });
+  for (let x = -158; x <= -98; x += 12) for (const z of [160, 174]) trees.push({ x, z, palm: false });
 
   // ---- foreground wall for reveal moves ----
   const W = SITE.wall;
