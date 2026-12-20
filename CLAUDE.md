@@ -65,8 +65,7 @@ Vite + TypeScript + vanilla three.js (0.187). No framework.
 - **Organised by purpose, not camera mechanics:** Establish, Reveal, Explain, Experience, Close. Cards
   sort in that story order, masterplan scale first within each group. A scale filter (Masterplan /
   Building / Street) and purpose chips sit on top.
-- **Honest labels:** prompts show **Untested** until a real clip exists (`clip` on the move turns it
-  into **Verified · model** with a Proof tab). Difficulty (Reliable / Needs keyframes / Hard) is
+- **No test-status labels:** the user dropped both the Untested and Verified badges on 2026-12-21 (no time to test before the meeting). A move with a real clip (`clip` on the move) still gets a Proof tab. Difficulty (Reliable / Needs keyframes / Hard) is
   marked on the page as an expectation, not a test result.
 - **Sequences:** a join is shown as continuous (→) only when one move ends exactly on the next move's
   first frame (checked in code by `continuous()` in `main.ts`); otherwise it's labelled "cut".
@@ -94,7 +93,7 @@ Vite + TypeScript + vanilla three.js (0.187). No framework.
 - Look: gradient sky with horizon haze, warm low late-afternoon sun from the south-west, cool fill,
   white model on a dark base, grey context city.
 - Proof clips: **top-down-descent verified** (Kling 4.0, start + end frame, first take, 2026-12-20, `public/clips/`).
-  It stayed plan-on with rigid buildings and landed on the end frame. Others still Untested.
+  It stayed plan-on with rigid buildings and landed on the end frame. Others are untested. No badge is shown either way.
 - Checked: every move's start/middle/end frame was reviewed; 60 fps with 6 previews on screen in the
   desktop app's browser pane; live site loads with no console errors.
 

@@ -14,8 +14,6 @@ const app = document.getElementById('app')!;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const pad = (n: number) => String(n).padStart(2, '0');
 const byId = (id: string) => moves.find((m) => m.id === id)!;
-const statusHtml = (m: Move) =>
-  m.clip ? `<span class="status ok">Verified · ${esc(m.clip.model)}</span>` : `<span class="status">Untested</span>`;
 const diffHtml = (m: Move) => `<span class="diff d${m.difficulty}" title="Expected difficulty for current video models">${difficultyLabel[m.difficulty]}</span>`;
 const easeShort = (m: Move) => easingLabel[m.easing].replace(/ \(.*\)/, '');
 
@@ -73,7 +71,7 @@ app.innerHTML = `
       <div class="grid seq-grid"></div>
     </section>
     <footer>
-      <span>${moves.length} moves · prompts marked <b>Untested</b> until a real clip proves them · difficulty is our expectation, not a test result.</span>
+      <span>${moves.length} moves · difficulty is our expectation, not a test result.</span>
       <span>One scene, one WebGL renderer, scissored into every preview.</span>
     </footer>
   </div>
@@ -152,7 +150,7 @@ moves.forEach((m, i) => {
     <div class="frame"></div>
     <div class="progress"><b></b></div>
     <div class="meta"><h3><span class="num">${pad(i + 1)}</span>${esc(m.name)}</h3><span class="cat">${m.scale} · ${m.category}</span></div>
-    <div class="tags"><span class="tag">${m.lensMm} mm</span><span class="tag">${m.durationS} s</span><span class="tag">${easeShort(m)}</span>${diffHtml(m)}${statusHtml(m)}</div>
+    <div class="tags"><span class="tag">${m.lensMm} mm</span><span class="tag">${m.durationS} s</span><span class="tag">${easeShort(m)}</span>${diffHtml(m)}</div>
     <p class="best">${esc(m.bestFor)}</p>`;
   groupsEl.querySelector(`.group[data-purpose="${m.purpose}"] .grid`)!.appendChild(card);
   const bar = card.querySelector<HTMLElement>('.progress b')!;
@@ -235,7 +233,7 @@ function openDetail(m: Move) {
       </div>
       <div class="d-body">
         <div>
-          <div class="d-title"><div class="badges">${diffHtml(m)}${statusHtml(m)}</div><h2>${esc(m.name)}</h2><p>${esc(m.description)}</p></div>
+          <div class="d-title"><div class="badges">${diffHtml(m)}</div><h2>${esc(m.name)}</h2><p>${esc(m.description)}</p></div>
           <div class="tabs">
             <button class="tab on" data-tab="preview">Preview</button>
             ${m.clip ? '<button class="tab" data-tab="proof">Proof</button>' : ''}
