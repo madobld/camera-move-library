@@ -54,7 +54,38 @@ export interface View {
   enabled: boolean;     // switched off e.g. while the detail view covers the grid
   onScreen: boolean;    // maintained by IntersectionObserver
   onFrame?: (v: View) => void;
+  radius?: number;      // the element's CSS corner radius, read once on first draw
 }
+
+/**
+ * Rounded corners for previews. The canvas sits over the page, so CSS border-radius on the
+ * preview element can't clip what WebGL draws. After each preview renders, this full-viewport
+ * quad erases the pixels outside a rounded rectangle (anti-aliased), letting the element's own
+ * rounded frame show through. Exported PNGs don't use it, so they stay full 16:9.
+ */
+const cornerMask = new THREE.ShaderMaterial({
+  uniforms: { size: { value: new THREE.Vector2() }, radius: { value: 0 } },
+  vertexShader: `varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `uniform vec2 size; uniform float radius; varying vec2 vUv;
+    void main() {
+      vec2 q = abs(vUv * size - size * 0.5) - (size * 0.5 - radius);
+      float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius; // rounded-box distance, CSS px
+      float outside = smoothstep(-0.5, 0.5, d);
+      if (outside <= 0.0) discard;
+      gl_FragColor = vec4(0.0, 0.0, 0.0, outside);
+    }`,
+  depthTest: false, depthWrite: false, transparent: true,
+  // dst *= (1 - outside): erases colour and alpha (the canvas is premultiplied)
+  blending: THREE.CustomBlending,
+  blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+});
+const maskScene = new THREE.Scene();
+const maskQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), cornerMask);
+maskQuad.frustumCulled = false;
+maskScene.add(maskQuad);
+const maskCamera = new THREE.Camera();
 
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
@@ -117,6 +148,15 @@ export class Stage {
       r.setScissor(rect.left, y, rect.width, rect.height);
       applyMove(v.camera, v.player.move, v.player.u, rect.width / rect.height);
       r.render(this.scene, v.camera);
+
+      v.radius ??= parseFloat(getComputedStyle(v.el).borderTopLeftRadius) || 0;
+      if (v.radius > 0) {
+        cornerMask.uniforms.size.value.set(rect.width, rect.height);
+        cornerMask.uniforms.radius.value = Math.min(v.radius, rect.width / 2, rect.height / 2);
+        r.autoClear = false; // keep the preview just drawn
+        r.render(maskScene, maskCamera);
+        r.autoClear = true;
+      }
     }
   }
 

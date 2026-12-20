@@ -44,7 +44,6 @@ app.innerHTML = `
   <div class="wrap">
     <header class="hero">
       <div class="hero-text">
-        <div class="eyebrow"><i></i>Archviz · Masterplan · AI video</div>
         <h1>Camera Move<br />Library</h1>
         <p class="intro">Camera moves for AI-generated architecture film, organised by what each shot does.
         Every move has a live preview, its lens and timing, and prompt wording for Kling and Magnific.

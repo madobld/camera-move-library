@@ -48,6 +48,9 @@ Vite + TypeScript + vanilla three.js (0.187). No framework.
   - The canvas is cleared every frame with a transparent clear colour, reset explicitly because
     `scene.background` overwrites it on each render.
   - While the detail view is open, all page views are disabled so only the large preview renders.
+  - **Rounded preview corners** come from a WebGL corner mask (`cornerMask` in `viewports.ts`), not CSS:
+    after each preview renders, a quad erases the pixels outside a rounded rect. The radius is read
+    from the element's own CSS `border-radius`, so change the radius in `style.css`. Exported PNGs stay square.
 - **Static shadow map:** the model never moves, so `shadowMap.autoUpdate = false` and it renders once.
 - **Few draw calls:** buildings are merged into one mesh per material; trees are instanced.
 - **"Model" look without post-processing:** storey lines and ground-contact darkening are done in the

@@ -16,7 +16,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 export const BG = new THREE.Color('#0a0b0d');
 /** Horizon haze: the fog and the bottom of the sky share it, so distant ground melts into the sky. */
-const HAZE = new THREE.Color('#1d1f24');
+const HAZE = new THREE.Color('#33373e');
 const SUN_DIR = new THREE.Vector3(-800, 380, 520).normalize();
 const STOREY = 3.5;
 
@@ -93,7 +93,7 @@ function box(list: THREE.BufferGeometry[], x: number, y: number, z: number, w: n
 export function buildScene(renderer: THREE.WebGLRenderer) {
   const scene = new THREE.Scene();
   scene.background = BG;
-  scene.fog = new THREE.FogExp2(HAZE, 0.00046);
+  scene.fog = new THREE.FogExp2(HAZE, 0.0006);
 
   // Gradient sky dome with a faint warm glow toward the low sun.
   const sky = new THREE.Mesh(
@@ -101,15 +101,15 @@ export function buildScene(renderer: THREE.WebGLRenderer) {
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
-        top: { value: new THREE.Color('#07080a') }, horizon: { value: HAZE },
-        glow: { value: new THREE.Color('#4a3524') }, sunDir: { value: SUN_DIR },
+        top: { value: new THREE.Color('#10141a') }, horizon: { value: HAZE },
+        glow: { value: new THREE.Color('#5c4029') }, sunDir: { value: SUN_DIR },
       },
       vertexShader: `varying vec3 vDir;
         void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 glow; uniform vec3 sunDir; varying vec3 vDir;
         void main() {
           float h = max(vDir.y, 0.0);
-          vec3 c = mix(horizon, top, pow(smoothstep(0.0, 0.5, h), 0.6));
+          vec3 c = mix(horizon, top, pow(smoothstep(0.0, 0.75, h), 0.75));
           float s = pow(max(dot(normalize(vDir), sunDir), 0.0), 5.0) * (1.0 - smoothstep(0.0, 0.4, h));
           gl_FragColor = vec4(c + glow * s, 1.0);
           #include <tonemapping_fragment>
