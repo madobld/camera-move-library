@@ -1,7 +1,7 @@
 # Camera Move Library
 
 Reference library of camera moves for AI-generated archviz and masterplan video. Each move has a live
-looping 3D preview, its lens and timing, a top-view path, and prompt wording for Kling and Magnific.
+looping 3D preview, its lens and timing, a top-view path, and prompt wording for Kling and Seedance.
 Start and end frames export as 1920×1080 PNG to use as first/last-frame inputs.
 
 Live: https://madobld.github.io/camera-move-library/

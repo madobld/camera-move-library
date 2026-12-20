@@ -46,7 +46,7 @@ app.innerHTML = `
       <div class="hero-text">
         <h1>Camera Move<br />Library</h1>
         <p class="intro">Camera moves for AI-generated architecture film, organised by what each shot does.
-        Every move has a live preview, its lens and timing, and prompt wording for Kling and Magnific.
+        Every move has a live preview, its lens and timing, and prompt wording for Kling and Seedance.
         Export the first and last frame to drive the real shot.</p>
         <dl class="stats">
           <div><dt>${moves.length}</dt><dd>moves</dd></div>
@@ -262,12 +262,12 @@ function openDetail(m: Move) {
             <button class="btn" data-u="1">↓ End frame <small>PNG 1920×1080</small></button>
           </div>
           <div class="prompts">
-            ${(['kling', 'magnific'] as const)
-              .map((k) => `<div class="prompt"><header><b>${k === 'kling' ? 'Kling' : 'Magnific'}</b>
+            ${(['kling', 'seedance'] as const)
+              .map((k) => `<div class="prompt"><header><b>${k === 'kling' ? 'Kling' : 'Seedance'}</b>
                 <button class="iconbtn copy" data-k="${k}">Copy</button></header><p>${esc(m.prompt[k])}</p></div>`)
               .join('')}
           </div>
-          <p class="formula">Prompt pattern: [camera move + direction + speed], [lens / height], [subject], [what stays still / no cuts]</p>
+          <p class="formula">Kling: [camera move + direction + speed], [lens / height], [subject], [what stays still / no cuts]<br />Seedance: [subject], [one camera move + speed], [lens / height], [what stays fixed], single continuous shot</p>
           <div class="tips"><h4>Tips</h4><ol>${m.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>
         </div>
         <aside class="side">
@@ -345,7 +345,7 @@ function openDetail(m: Move) {
   });
   detailEl.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) => {
     b.onclick = async () => {
-      await navigator.clipboard.writeText(m.prompt[b.dataset.k as 'kling' | 'magnific']);
+      await navigator.clipboard.writeText(m.prompt[b.dataset.k as 'kling' | 'seedance']);
       b.textContent = 'Copied';
       b.classList.add('done');
       setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1400);

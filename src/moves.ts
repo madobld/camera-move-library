@@ -42,7 +42,7 @@ export interface Move {
   scale: Scale;
   purpose: Purpose;
   difficulty: Difficulty;
-  prompt: { kling: string; magnific: string };
+  prompt: { kling: string; seedance: string };
   tips: string[];
   clip?: Clip;
 }
@@ -87,9 +87,10 @@ const library: Move[] = [
         'Slow steady dolly push-in straight forward toward the building entrance, constant speed, ' +
         '35mm lens at eye level (1.7 m), modern white tower rising from a waterfront plaza, ' +
         'camera does not rotate or tilt, building stays centred, single continuous shot, no cuts.',
-      magnific:
-        'Camera: slow dolly in, straight forward, eye level, 35mm. Subject: the tower entrance, centred. ' +
-        'Keep the horizon level and the architecture rigid; no rotation, no zoom, no cuts.',
+      seedance:
+        'A modern tower rising from a waterfront plaza, seen from eye level. Slow, steady dolly push-in straight toward ' +
+        'the entrance. 35mm lens, 1.7 m height. Horizon level, tower centred, architecture rigid. Single continuous ' +
+        'shot.',
     },
     tips: [
       'Use the exported start and end frames as first/last keyframes: the model only has to fill the forward motion.',
@@ -115,9 +116,10 @@ const library: Move[] = [
         'Smooth orbit 90 degrees clockwise around the tower, constant height and constant distance, slow speed, ' +
         '24mm wide lens at about 50 m height, white modern tower on a waterfront masterplan, ' +
         'tower stays centred in frame, buildings rigid and not morphing, one continuous shot, no cuts.',
-      magnific:
-        'Camera: slow 90° orbit around the central tower, fixed height (~50 m), fixed radius, 24mm. ' +
-        'Subject: the tower stays locked to frame centre. Static architecture, no warping, no cuts.',
+      seedance:
+        'A tall modern tower on a waterfront masterplan. Smooth, slow 90° orbit clockwise around the tower at a ' +
+        'constant height of about 50 m and a constant distance. 24mm wide lens. The tower stays centred, buildings ' +
+        'rigid. Single continuous shot.',
     },
     tips: [
       '90° is the safe limit for most video models; past that, facades start to morph.',
@@ -148,9 +150,10 @@ const library: Move[] = [
         'Camera starts directly overhead looking straight down at a white architectural masterplan model, ' +
         'then descends smoothly and pitches up to finish at eye level on the main street looking toward the tower, ' +
         '24mm lens, continuous descending motion, buildings stay rigid, one single shot, no cuts.',
-      magnific:
-        'Camera: top-down plan view, then a smooth descending dive that tilts up to eye level on the central boulevard, 24mm. ' +
-        'Subject: masterplan model, then the tower at the end of the street. Rigid geometry, no cuts.',
+      seedance:
+        'A masterplan seen straight from above. The camera descends in one smooth dive and gradually tilts up, landing ' +
+        'at eye level on the central boulevard, looking toward the tower at its end. 24mm lens. Buildings rigid. Single ' +
+        'continuous shot.',
     },
     tips: [
       'This is the hardest move for video models — always give both keyframes (exported plan frame + street frame).',
@@ -177,9 +180,10 @@ const library: Move[] = [
         'Slow high aerial orbit around the entire masterplan, camera circles 90 degrees at a constant height of about 300 m, ' +
         '35mm lens, oblique 30 degree downward view, white architectural masterplan model with a waterfront and surrounding grey city, ' +
         'the site stays centred, streets and blocks rigid, smooth single continuous shot, no cuts.',
-      magnific:
-        'Camera: high aerial orbit, 90°, constant ~300 m height and radius, looking 30° down, 35mm. ' +
-        'Subject: the whole masterplan, centred. Rigid geometry, no morphing, no cuts.',
+      seedance:
+        'An entire waterfront masterplan within its surrounding city. Slow, high aerial orbit, circling 90° at a ' +
+        'constant height of about 300 m, looking 30° down. 35mm lens. The site stays centred, streets and blocks rigid. ' +
+        'Single continuous shot.',
     },
     tips: [
       'A longer lens (35–50 mm) from further away keeps the plan geometry calm; 24 mm at this height bends the street grid.',
@@ -208,15 +212,22 @@ const library: Move[] = [
         'Straight top-down aerial view looking directly down, camera descends vertically and slowly rotates a few degrees, ' +
         '24mm lens, from high above the city down to the masterplan site, white architectural model blocks on a dark base, ' +
         'no tilt, plan view maintained, single continuous shot, no cuts.',
-      magnific:
-        'Camera: vertical descent, looking straight down (90°), slight clockwise rotation, 24mm. ' +
-        'Subject: masterplan in plan view, filling the frame by the end. No tilt, no cuts.',
+      seedance:
+        'A masterplan in plan view, looking straight down. Slow vertical descent with a gentle clockwise rotation of a ' +
+        'few degrees, from high above the city until the site fills the frame. 24mm lens. The camera stays pointing ' +
+        'straight down the whole time. Single continuous shot.',
     },
     tips: [
       'Say "looking straight down" and "no tilt" — otherwise models drift into an oblique view halfway through.',
       'Its end frame is exactly the plan-to-street dive\'s start frame: generate both and they join without a cut.',
       'A little rotation (5–10°) makes a pure vertical move feel alive without losing the plan.',
     ],
+    clip: {
+      src: 'clips/top-down-descent.mp4',
+      model: 'Kling 4.0',
+      date: '2026-12-20',
+      notes: 'start + end frame, first take, Kling prompt as written',
+    },
   },
   {
     id: 'aerial-tilt-reveal',
@@ -241,9 +252,10 @@ const library: Move[] = [
         'Aerial drone shot starting looking straight down at the water edge, camera slowly tilts up while drifting gently forward, ' +
         'revealing the entire masterplan to the horizon, 24mm lens at about 160 m height, white architectural model city with a promenade and palms, ' +
         'buildings rigid, smooth continuous tilt, single shot, no cuts.',
-      magnific:
-        'Camera: drone tilt-up from straight down to 15° below horizon, slight forward drift, ~160 m height, 24mm. ' +
-        'Subject: waterfront then the full masterplan behind it. Rigid geometry, no cuts.',
+      seedance:
+        'A waterfront edge seen straight down from a drone at about 160 m. Slow, smooth tilt up with a gentle forward ' +
+        'drift, revealing the full masterplan stretching to the horizon. 24mm lens. Buildings rigid. Single continuous ' +
+        'shot.',
     },
     tips: [
       'The start frame is almost abstract (water + promenade edge) — that is the point; the reveal does the work.',
@@ -273,9 +285,10 @@ const library: Move[] = [
         'Aerial drone pulls back and rises smoothly from the tower plaza, camera moving backward and upward over the water, ' +
         '35mm lens, ending high above showing the whole white masterplan model and the surrounding city, ' +
         'continuous reverse motion, architecture rigid, single shot, no cuts.',
-      magnific:
-        'Camera: reverse and rising drone move, from ~45 m to ~480 m, keeps aiming at the site, 35mm. ' +
-        'Subject: hero plaza first, then the whole masterplan. Rigid geometry, no cuts.',
+      seedance:
+        'A tower plaza on a waterfront. Smooth drone pull-back, moving backward and rising over the water from about 45 ' +
+        'm to 480 m, always aimed at the site, ending on the whole masterplan and the city around it. 35mm lens. ' +
+        'Architecture rigid. Single continuous shot.',
     },
     tips: [
       'Reverse moves are easier for video models than forward ones: the end frame contains everything they need.',
@@ -300,9 +313,10 @@ const library: Move[] = [
         'Cinematic descending spiral, camera orbits around the masterplan while lowering from high altitude toward the central tower, ' +
         '28mm lens, from about 380 m down to 80 m, white architectural model city on a waterfront, ' +
         'smooth constant motion, tower ends centred, buildings rigid, single shot, no cuts.',
-      magnific:
-        'Camera: descending orbit (~110°), from ~380 m to ~80 m, closing distance, 28mm. ' +
-        'Subject: masterplan, ending on the hero tower centred. Rigid geometry, no cuts.',
+      seedance:
+        'A waterfront masterplan with a central tower. Smooth descending spiral: the camera orbits about 110° while ' +
+        'lowering from about 380 m to 80 m, ending with the tower centred. 28mm lens. Constant motion, buildings rigid. ' +
+        'Single continuous shot.',
     },
     tips: [
       'Two motions at once (orbit + descent) is ambitious: if the model fails, drop the orbit to ~60°.',
@@ -330,9 +344,10 @@ const library: Move[] = [
         'Aerial drone flies forward along the central boulevard axis toward a white tower, slowly descending from 90 m to 50 m, ' +
         '35mm lens, symmetrical composition, tree-lined avenue through a white architectural masterplan model, ' +
         'steady forward motion, no rotation, single continuous shot, no cuts.',
-      magnific:
-        'Camera: forward drone flight along the main axis, gentle descent (90 → 50 m), 35mm, perfectly symmetrical. ' +
-        'Subject: the boulevard and the tower at its end. No rotation, no cuts.',
+      seedance:
+        'A symmetrical tree-lined boulevard leading to a tower. Steady drone flight forward along the central axis, ' +
+        'gently descending from 90 m to 50 m. 35mm lens, perfectly symmetrical framing, no rotation. Single continuous ' +
+        'shot.',
     },
     tips: [
       'Symmetry sells it — keep the axis on the vertical centre line in both keyframes.',
@@ -360,9 +375,10 @@ const library: Move[] = [
         'High aerial lateral tracking shot, camera slides sideways from left to right along the coastline over the water at about 190 m, ' +
         '35mm lens, oblique view of a white architectural masterplan model on the waterfront, ' +
         'constant speed, camera does not rotate, gentle parallax, single continuous shot, no cuts.',
-      magnific:
-        'Camera: lateral truck left → right over the water, ~190 m height, fixed 30° down angle, 35mm. ' +
-        'Subject: the waterfront masterplan, passing through frame. No rotation, no cuts.',
+      seedance:
+        'A waterfront masterplan seen obliquely from over the water. High aerial truck sliding left to right at a ' +
+        'constant speed, about 190 m high, looking 30° down. 35mm lens. The camera keeps its angle; gentle parallax. ' +
+        'Single continuous shot.',
     },
     tips: [
       'Say "sideways" and "does not rotate" — models often turn a truck into an orbit.',
@@ -390,9 +406,10 @@ const library: Move[] = [
         'Aerial drone flyover, camera flies forward over a white architectural masterplan model at about 120 m height, slight descent, ' +
         '24mm lens looking ahead and down, coming in from the water across the promenade and city blocks, ' +
         'steady constant speed, buildings rigid, single continuous shot, no cuts.',
-      magnific:
-        'Camera: forward drone flight at ~120 m, slight descent, looking 25° down, 24mm. ' +
-        'Subject: waterfront, then the masterplan blocks passing below. No rotation, no cuts.',
+      seedance:
+        'A masterplan approached from the sea. Steady drone flyover forward at about 120 m with a slight descent, ' +
+        'looking 25° down, crossing the promenade and the city blocks below. 24mm lens. Constant speed, buildings ' +
+        'rigid. Single continuous shot.',
     },
     tips: [
       'Forward flights need lots of content in the end frame; make sure the export ends over dense blocks, not empty ground.',
@@ -420,9 +437,10 @@ const library: Move[] = [
         'Top-down aerial view looking straight down at a white architectural masterplan model, camera drifts slowly sideways ' +
         'and rotates gently, 35mm lens at about 340 m height, plan view of streets, blocks, a park and a tower, ' +
         'no tilt, constant slow speed, single continuous shot, no cuts.',
-      magnific:
-        'Camera: straight-down (90°) slow lateral drift with ~10° rotation, ~340 m, 35mm. ' +
-        'Subject: masterplan in plan. No tilt, no zoom, no cuts.',
+      seedance:
+        'A masterplan in plan view: streets, blocks, a park and a tower. Slow sideways drift looking straight down from ' +
+        'about 340 m, with a gentle rotation of about 10°. 35mm lens. The view stays straight down, scale stays ' +
+        'constant. Single continuous shot.',
     },
     tips: [
       'Ideal under graphics: keep it slow and linear so overlays and labels can track it.',
@@ -451,9 +469,9 @@ const library: Move[] = [
         'Camera cranes straight up from street level beside a white tower, rising high while tilting down, ' +
         'ending looking down onto the masterplan, 24mm lens, white architectural model city on a waterfront, ' +
         'smooth vertical rise, buildings rigid, single continuous shot, no cuts.',
-      magnific:
-        'Camera: vertical crane up from 2 m to ~250 m, tilting down to ~55° as it rises, 24mm. ' +
-        'Subject: plaza and tower, then the masterplan below. No cuts.',
+      seedance:
+        'A plaza at the foot of a tower. Smooth crane up from street level to about 250 m, tilting down as it rises, ' +
+        'ending looking down onto the masterplan. 24mm lens. Buildings rigid. Single continuous shot.',
     },
     tips: [
       'The rise and the tilt must finish together; check the end frame is clearly "looking down".',
@@ -482,9 +500,10 @@ const library: Move[] = [
         'Camera starts close on the building entrance and pulls back smoothly while rising, revealing the entire tower, ' +
         '28mm lens, white modern tower on a waterfront plaza, straight backward motion, no rotation, ' +
         'architecture rigid, single continuous shot, no cuts.',
-      magnific:
-        'Camera: dolly out and rise, from the entrance (3 m) to a full-building view (~60 m), 28mm. ' +
-        'Subject: tower, centred throughout. No rotation, no cuts.',
+      seedance:
+        'A building entrance seen up close. Smooth dolly out, moving straight back and rising, from the entrance to a ' +
+        'view of the full tower at about 60 m. 28mm lens. Tower centred, no rotation, architecture rigid. Single ' +
+        'continuous shot.',
     },
     tips: [
       'Start frame should be clearly readable on its own (canopy, lobby glass) or the model invents details.',
@@ -512,9 +531,9 @@ const library: Move[] = [
         'Static camera at the base of a tall white tower, slow tilt up from the entrance to the top of the building, ' +
         '20mm wide lens at eye level, camera position fixed, only the tilt moves, ' +
         'vertical lines stay straight, single continuous shot, no cuts.',
-      magnific:
-        'Camera: locked position at street level, tilt up only (lobby → crown), 20mm. ' +
-        'Subject: the tower facade. No dolly, no zoom, no cuts.',
+      seedance:
+        'A tall tower seen from its base. Locked-off camera at street level, slow tilt up from the entrance to the ' +
+        'crown. 20mm wide lens. Only the tilt moves; vertical lines stay straight. Single continuous shot.',
     },
     tips: [
       'Stress "camera position fixed" — models love to add a crane move.',
@@ -542,9 +561,10 @@ const library: Move[] = [
         'Camera starts behind a white wall that fills the frame, rises straight up over the top of the wall, ' +
         'revealing a waterfront plaza and a tall white tower behind, 28mm lens, smooth vertical pedestal motion, ' +
         'no tilt, single continuous shot, no cuts.',
-      magnific:
-        'Camera: pedestal up from 1.7 m to ~24 m behind a foreground wall, 28mm. ' +
-        'Subject: wall, then the plaza and tower revealed. No cuts.',
+      seedance:
+        'A wall filling the frame in the foreground. Smooth pedestal up, rising straight up from 1.7 m to about 24 m ' +
+        'over the wall, revealing a waterfront plaza and a tall tower behind it. 28mm lens, no tilt. Single continuous ' +
+        'shot.',
     },
     tips: [
       'The start frame is mostly wall — add a hint of sky or tower top so the model knows what is coming.',
@@ -573,9 +593,10 @@ const library: Move[] = [
         'Smooth lateral tracking shot, camera slides sideways left to right along a waterfront promenade at 5 m height, ' +
         '35mm lens, palm trees passing in the foreground with parallax, white buildings and a tower behind, ' +
         'camera does not rotate, constant speed, single continuous shot, no cuts.',
-      magnific:
-        'Camera: lateral truck left → right along the promenade, 5 m height, 35mm, no rotation. ' +
-        'Subject: palms in foreground, buildings behind. Rigid geometry, no cuts.',
+      seedance:
+        'A waterfront promenade with palm trees in the foreground and buildings behind. Smooth tracking shot sliding ' +
+        'left to right at a constant speed, 5 m high. 35mm lens. The camera keeps facing the buildings; palms pass with ' +
+        'parallax. Single continuous shot.',
     },
     tips: [
       'Foreground objects make the shot — always have something close to the lens.',
@@ -602,9 +623,10 @@ const library: Move[] = [
       kling:
         'Camera trucks sideways at eye level behind a white wall in the foreground, the wall edge slides out of frame ' +
         'revealing a tall white tower on a plaza, 35mm lens, smooth lateral motion, no rotation, single continuous shot, no cuts.',
-      magnific:
-        'Camera: lateral truck at 1.7 m behind a foreground wall, 35mm. ' +
-        'Subject: wall, then the tower revealed past its edge. No rotation, no cuts.',
+      seedance:
+        'A wall close in the foreground at eye level, a tower on a plaza behind it. Smooth sideways truck until the ' +
+        'wall edge slides out of frame and reveals the tower. 35mm lens, 1.7 m height, no rotation. Single continuous ' +
+        'shot.',
     },
     tips: [
       'The wall is a natural wipe: use it to hide a cut between two generated clips.',
@@ -632,9 +654,10 @@ const library: Move[] = [
         'Low tracking shot moving forward along a waterfront promenade, camera about 1 m above the ground, ' +
         '24mm wide lens, row of palm trees passing close on one side, white buildings beyond, ' +
         'steady gimbal motion, constant speed, single continuous shot, no cuts.',
-      magnific:
-        'Camera: forward tracking, 1 m height, steady gimbal, 24mm. ' +
-        'Subject: promenade, palms streaming past. No shake, no cuts.',
+      seedance:
+        'A waterfront promenade at ground level, a row of palm trees close on one side, buildings beyond. Steady gimbal ' +
+        'tracking shot moving forward at a constant speed, about 1 m above the ground. 24mm wide lens. Smooth, no ' +
+        'shake. Single continuous shot.',
     },
     tips: [
       'Low height + wide lens = speed. Keep it to 5–8 s or it gets tiring.',

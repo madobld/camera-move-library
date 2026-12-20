@@ -2,7 +2,7 @@
 
 A web reference library of camera moves for AI-generated archviz and masterplan video. Each move has
 a looping 3D preview, its lens and timing, a top-view camera path, and prompt wording for Kling and
-Magnific. Start/end frames export as 1920×1080 PNG to use as first/last-frame inputs in video models.
+Seedance. Start/end frames export as 1920×1080 PNG to use as first/last-frame inputs in video models.
 
 - **Live:** https://madobld.github.io/camera-move-library/
 - **Repo:** `madobld/camera-move-library` (branch `main`)
@@ -93,6 +93,8 @@ Vite + TypeScript + vanilla three.js (0.187). No framework.
   Detail-view keys: ← → change move, Space play/pause, Esc close.
 - Look: gradient sky with horizon haze, warm low late-afternoon sun from the south-west, cool fill,
   white model on a dark base, grey context city.
+- Proof clips: **top-down-descent verified** (Kling 4.0, start + end frame, first take, 2026-12-20, `public/clips/`).
+  It stayed plan-on with rigid buildings and landed on the end frame. Others still Untested.
 - Checked: every move's start/middle/end frame was reviewed; 60 fps with 6 previews on screen in the
   desktop app's browser pane; live site loads with no console errors.
 
@@ -118,6 +120,6 @@ Vite + TypeScript + vanilla three.js (0.187). No framework.
 - Camera keys: `{ t, pos, look, roll?, lens? }`; `t` is 0–1 after easing. For straight-down views keep
   the look point a few metres off-axis (the direction sets which way is "up" on screen); use the
   `orbit()` helper in `moves.ts` for arcs and spirals.
-- Durations stay ≤ 10 s to match what Kling / Magnific generate per clip.
-- Prompt pattern: `[camera move + direction + speed], [lens/height], [subject], [what stays still / no cuts]`.
+- Durations stay ≤ 10 s to match what Kling / Seedance generate per clip.
+- Prompt patterns: Kling `[camera move + direction + speed], [lens/height], [subject], [what stays still / no cuts]`; Seedance `[subject], [one camera move + speed], [lens/height], [what stays fixed], single continuous shot` (Seedance follows one named move per clip best and prefers positive phrasing).
 - Out of scope (per spec): camera blocking/editing UI, accounts, backend.
